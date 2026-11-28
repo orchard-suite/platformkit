@@ -1,6 +1,7 @@
 package change
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -8,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"gopkg.in/yaml.v3"
 )
 
 // Kind is one registered effect kind. The suite ships a base set
@@ -113,6 +116,28 @@ func LoadKinds(r io.Reader) (*Kinds, error) {
 		}
 	}
 	return k, nil
+}
+
+// PackKinds returns the base kinds with the kinds a gate pack names added.
+// A pack is YAML, and its kinds list holds kinds in the shape of a kinds
+// file; nothing else of the pack is read. So the pack the judge runs is the
+// one place an estate names its own kinds, and every reader of it holds
+// each kind to the same rules as LoadKinds.
+func PackKinds(data []byte) (*Kinds, error) {
+	var p struct {
+		Kinds []map[string]any `yaml:"kinds"`
+	}
+	if err := yaml.Unmarshal(data, &p); err != nil {
+		return nil, fmt.Errorf("change: read the pack's kinds: %w", err)
+	}
+	if p.Kinds == nil {
+		p.Kinds = []map[string]any{}
+	}
+	b, err := json.Marshal(map[string]any{"kinds": p.Kinds})
+	if err != nil {
+		return nil, fmt.Errorf("change: read the pack's kinds: %w", err)
+	}
+	return LoadKinds(bytes.NewReader(b))
 }
 
 // Add registers a kind. A base kind may be given a new watch window, and

@@ -25,6 +25,6 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   version:
-    uses: orchard-suite/pipelines/.github/workflows/version.yml@v1
+    uses: orchard-suite/pipelines/.github/workflows/version.yml@v2
     with:
       allowed-signers: ${{ vars.RELEASE_DAMNIT_ALLOWED_SIGNERS }}

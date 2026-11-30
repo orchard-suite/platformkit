@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.11.3](https://github.com/orchard-suite/platformkit/compare/v3.11.2...v3.11.3) (2026-11-30)
+
+### Bug Fixes
+
+* **platformkit:** let a log's name be a source id ([66f74f4](https://github.com/orchard-suite/platformkit/commit/66f74f4fefe307f6301a1b57f2ffc44ed95bc9e1))
+
 ## [3.11.2](https://github.com/orchard-suite/platformkit/compare/v3.11.1...v3.11.2) (2026-11-30)
 
 ### Bug Fixes

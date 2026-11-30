@@ -1,0 +1,14 @@
+{
+  "event": "change.observed",
+  "sender": "dispatch",
+  "key": "orrery:write:cloud-activity:2b0c6a10-6c1e-4f7a-9a51-2f1d3c4b5a69:observed",
+  "at": "2026-11-28T17:05:00Z",
+  "of": {"sender": "orrery", "key": "write:cloud-activity:2b0c6a10-6c1e-4f7a-9a51-2f1d3c4b5a69", "event": "change.written"},
+  "watch": {"name": "dispatch", "version": "1.6.0"},
+  "from": "2026-11-28T15:02:11Z",
+  "to": "2026-11-28T17:02:11Z",
+  "sights": [
+    {"kind": "stops", "subject": {"blueprint": "azure_resource", "key": "acme-api"}, "path": "unknown", "verdict": "clean", "signals": ["restarts"]},
+    {"kind": "cuts", "subject": {"blueprint": "azure_resource", "key": "acme-api"}, "path": "unknown", "verdict": "blind"}
+  ]
+}

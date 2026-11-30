@@ -1,0 +1,1 @@
+{"event": "change.written", "sender": "orrery", "key": "w", "at": "2026-11-28T15:02:11Z", "log": {"kind": "azure-activity", "name": "cloud-activity", "ref": "r1"}, "actor": {"kind": "person", "id": "user@example.com"}, "resource": "/subscriptions/x/resourceGroups/acme", "operation": "tags/write Owner=someone"}

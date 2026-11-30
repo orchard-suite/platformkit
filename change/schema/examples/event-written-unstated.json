@@ -1,0 +1,12 @@
+{
+  "event": "change.written",
+  "sender": "orrery",
+  "key": "write:cloud-activity:2b0c6a10-6c1e-4f7a-9a51-2f1d3c4b5a69",
+  "at": "2026-11-28T15:02:11Z",
+  "log": {"kind": "azure-activity", "name": "cloud-activity", "ref": "2b0c6a10-6c1e-4f7a-9a51-2f1d3c4b5a69"},
+  "actor": {"kind": "person", "id": "user@example.com"},
+  "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/acme/providers/Microsoft.Web/sites/acme-api",
+  "type": "Microsoft.Web/sites",
+  "thing": {"blueprint": "azure_resource", "key": "acme-api"},
+  "operation": "Microsoft.Web/sites/config/write"
+}

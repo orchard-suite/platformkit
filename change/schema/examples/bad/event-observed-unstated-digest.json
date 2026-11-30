@@ -1,0 +1,1 @@
+{"event": "change.observed", "sender": "dispatch", "key": "o", "at": "2026-11-28T17:05:00Z", "of": {"sender": "orrery", "key": "w", "event": "change.written"}, "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555", "watch": {"name": "dispatch", "version": "1.6.0"}, "from": "2026-11-28T15:02:11Z", "to": "2026-11-28T17:02:11Z"}

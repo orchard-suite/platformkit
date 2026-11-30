@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// The five change events. Each is saved with the change that made it and
+// The change events. Each is saved with the change that made it and
 // carried on the estate's broker; Annals keeps them as records.
 const (
 	EventStated   = "change.stated"   // the runner was asked, with the statement
@@ -16,9 +16,13 @@ const (
 	EventDecided  = "change.decided"  // one yes or no
 	EventEnded    = "change.ended"    // the change ran, with the applier's check
 	EventObserved = "change.observed" // what the watch saw, and what it could not
+	EventWritten  = "change.written"  // a write an activity log recorded, and the run it matched or none
 )
 
-// Event is one of the five change events.
+// Events is every change event, in the order a change sends them.
+var Events = []string{EventStated, EventRouted, EventDecided, EventEnded, EventObserved, EventWritten}
+
+// Event is one of the change events.
 type Event interface {
 	Head() *Header
 	// Validate checks the event against the contract. Kinds is the
@@ -37,17 +41,26 @@ type Header struct {
 	At     time.Time `json:"at"`
 	// Of names the change.stated event this one belongs to, by its sender
 	// and key, so a later event from any sender joins the change. A
-	// change.stated event has none.
+	// change.stated event has none, and neither has a change.written
+	// event no gated change made. A change.observed event of a change
+	// nobody stated names its change.written event.
 	Of *EventRef `json:"of,omitempty"`
-	// Digest is the statement's digest.
-	Digest string `json:"digest"`
+	// Digest is the statement's digest. A change nobody stated has no
+	// statement, so its events have none.
+	Digest string `json:"digest,omitempty"`
 }
 
 // EventRef names an event by its sender and the sender's key.
 type EventRef struct {
 	Sender string `json:"sender"`
 	Key    string `json:"key"`
+	// Event is the event it names when that is not a change.stated one:
+	// EventWritten, for the watch's verdict on a change nobody stated.
+	Event string `json:"event,omitempty"`
 }
+
+// Stated names the change.stated event a ref names, with no Event.
+func (r EventRef) Stated() EventRef { return EventRef{Sender: r.Sender, Key: r.Key} }
 
 func (h *Header) Head() *Header { return h }
 
@@ -57,6 +70,9 @@ func (h *Header) Head() *Header { return h }
 func (r EventRef) Validate(name string) error {
 	if err := slug(name+".sender", r.Sender); err != nil {
 		return err
+	}
+	if r.Event != "" && r.Event != EventWritten {
+		return refuse("bad_of", "%s.event names a change.written event, or is left out for a change.stated one", name)
 	}
 	return plain(name+".key", r.Key, true)
 }
@@ -77,12 +93,16 @@ func (h *Header) validate(name string) error {
 	if h.At.IsZero() {
 		return refuse("missing_at", "at is required, RFC 3339")
 	}
-	if err := digest("digest", h.Digest); err != nil {
-		return err
-	}
 	if name == EventStated {
 		if h.Of != nil {
 			return refuse("bad_of", "a change.stated event starts the change, so it names no other")
+		}
+		return digest("digest", h.Digest)
+	}
+	if name == EventWritten && h.Of == nil {
+		// A write no gated change made is a change of its own.
+		if h.Digest != "" {
+			return refuse("bad_digest", "a change.written event that names no change has no statement, so no digest")
 		}
 		return nil
 	}
@@ -95,7 +115,16 @@ func (h *Header) validate(name string) error {
 	if h.Of.Sender == h.Sender && h.Of.Key == h.Key {
 		return refuse("bad_of", "an event cannot belong to itself")
 	}
-	return nil
+	if h.Of.Event == EventWritten {
+		if name != EventObserved {
+			return refuse("bad_of", "only the watch's verdict names a change.written event; a %s event names a change.stated one", name)
+		}
+		if h.Digest != "" {
+			return refuse("bad_digest", "a change nobody stated has no statement, so its verdict has no digest")
+		}
+		return nil
+	}
+	return digest("digest", h.Digest)
 }
 
 // Stated is sent by the runner when it is asked for a change.
@@ -527,7 +556,93 @@ func (e *Observed) Validate(kinds *Kinds) error {
 	return nil
 }
 
-// Decode reads one change event, of whichever of the five it names. It
+// Written is sent by the reader of an activity log for each write the log
+// recorded to a live thing, whatever made it. A write a gated change made
+// names that change in Of, with its digest; any other write is a change
+// nobody stated, a change of its own, and names none. It carries names
+// and kinds, never a value: a log row can hold what a setting was set to,
+// and the reader drops it.
+type Written struct {
+	Header
+	Log Log `json:"log"`
+	// Actor is who made the write, as the log names them, and for whom
+	// they acted when the log says so.
+	Actor Actor `json:"actor"`
+	// Applier says the actor is an identity a gated path applies as, so a
+	// write of its that names no change was made outside the gate.
+	Applier bool `json:"applier,omitempty"`
+	// Resource is the provider's own id of what the write touched, and
+	// Type the provider's kind of it.
+	Resource string `json:"resource"`
+	Type     string `json:"type,omitempty"`
+	// Thing is the catalog entity the resource resolved to, when one did.
+	Thing *Ref `json:"thing,omitempty"`
+	// Operation is the write as the log names it.
+	Operation string `json:"operation"`
+}
+
+// Log names the activity log a write was read from: its kind, the
+// estate's name for it, and the log's own reference for the row.
+type Log struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+	Ref  string `json:"ref"`
+}
+
+// path checks a provider's id of a resource, which is a path: each part
+// between slashes is held to the rule a name is, so a long id reads as
+// the names it joins and never as a token.
+func path(name, v string) error {
+	if err := short(name, v, true); err != nil {
+		return err
+	}
+	if emailRe.MatchString(v) {
+		return refuse("email_in_name", "%s holds an email address; a person is named only as an actor", name)
+	}
+	for _, part := range strings.Split(v, "/") {
+		if err := notValue(name, part); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Unstated says the write matched no gated change.
+func (e *Written) Unstated() bool { return e.Of == nil }
+
+func (e *Written) Validate(_ *Kinds) error {
+	if err := e.Header.validate(EventWritten); err != nil {
+		return err
+	}
+	if err := slug("log.kind", e.Log.Kind); err != nil {
+		return err
+	}
+	if err := slug("log.name", e.Log.Name); err != nil {
+		return err
+	}
+	if err := plain("log.ref", e.Log.Ref, true); err != nil {
+		return err
+	}
+	if err := e.Actor.validate("actor"); err != nil {
+		return err
+	}
+	if err := path("resource", e.Resource); err != nil {
+		return err
+	}
+	if err := plain("type", e.Type, false); err != nil {
+		return err
+	}
+	if e.Thing != nil {
+		if err := e.Thing.validate("thing"); err != nil {
+			return err
+		}
+	} else if e.Of != nil {
+		return refuse("missing_thing", "a write matched to a change touched a thing its statement names")
+	}
+	return plain("operation", e.Operation, true)
+}
+
+// Decode reads one change event, of whichever kind it names. It
 // refuses a field the contract does not have; it does not validate.
 func Decode(b []byte) (Event, error) {
 	var head struct {
@@ -548,6 +663,8 @@ func Decode(b []byte) (Event, error) {
 		e = &Ended{}
 	case EventObserved:
 		e = &Observed{}
+	case EventWritten:
+		e = &Written{}
 	default:
 		return nil, refuse("unknown_event", "event %q is not a change event", head.Event)
 	}

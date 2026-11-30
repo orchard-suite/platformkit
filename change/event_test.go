@@ -200,3 +200,79 @@ func TestValidateRouteOnItsOwn(t *testing.T) {
 		t.Error("a judge's name is a slug")
 	}
 }
+
+func written() *Written {
+	h := head(false)
+	h.Digest = ""
+	return &Written{
+		Header:    h,
+		Log:       Log{Kind: "azure-activity", Name: "cloud-activity", Ref: "r1"},
+		Actor:     Actor{Kind: ActorPerson, ID: "user@example.com"},
+		Resource:  "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/acme/providers/Microsoft.Web/sites/acme-api",
+		Operation: "Microsoft.Web/sites/config/write",
+	}
+}
+
+// A write no gated change made is a change of its own: no change, no
+// digest. One a change made names it, with its digest and the thing.
+func TestWrittenStatedOrNot(t *testing.T) {
+	w := written()
+	if err := w.Validate(nil); err != nil || !w.Unstated() {
+		t.Fatalf("an unstated write is refused or not unstated: %v", err)
+	}
+	w.Digest = "sha256:" + strings.Repeat("a", 64)
+	if Reason(w.Validate(nil)) != "bad_digest" {
+		t.Error("an unstated write has no digest")
+	}
+	w.Of = &EventRef{Sender: "orrery", Key: "s1"}
+	if Reason(w.Validate(nil)) != "missing_thing" {
+		t.Error("a matched write names the thing its change touched")
+	}
+	w.Thing = &Ref{Blueprint: "azure_resource", Key: "acme-api"}
+	if err := w.Validate(nil); err != nil || w.Unstated() {
+		t.Errorf("a matched write is refused or unstated: %v", err)
+	}
+	w.Of.Event = EventWritten
+	if Reason(w.Validate(nil)) != "bad_of" {
+		t.Error("a write names a change.stated event, never another write")
+	}
+}
+
+// The watch's verdict on an unstated change names its write and no digest;
+// no other event may name a write.
+func TestObservedOfWritten(t *testing.T) {
+	h := head(true)
+	h.Of.Event = EventWritten
+	h.Digest = ""
+	o := &Observed{Header: h, Watch: Watcher{Name: "dispatch", Version: "1"}, From: time.Now(), To: time.Now()}
+	if err := o.Validate(nil); err != nil {
+		t.Fatalf("a verdict on an unstated change is refused: %v", err)
+	}
+	o.Digest = "sha256:" + strings.Repeat("a", 64)
+	if Reason(o.Validate(nil)) != "bad_digest" {
+		t.Error("a change nobody stated has no digest")
+	}
+	e := &Ended{Header: h, Outcome: OutcomeOK, Check: CheckMatched}
+	if Reason(e.Validate(nil)) != "bad_of" {
+		t.Error("only the watch's verdict names a write")
+	}
+}
+
+// Decode reads a write, and the other events still refuse a missing digest.
+func TestDecodeWritten(t *testing.T) {
+	w := written()
+	w.Event = EventWritten
+	b, _ := json.Marshal(w)
+	ev, err := Decode(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := ev.(*Written); !ok || ev.Validate(nil) != nil {
+		t.Errorf("decoded %T, valid %v", ev, ev.Validate(nil))
+	}
+	d := &Decided{Header: head(true), By: Actor{Kind: ActorPerson, ID: "user@example.com"}, Answer: AnswerYes}
+	d.Digest = ""
+	if Reason(d.Validate(nil)) != "bad_digest" {
+		t.Error("a later event of a stated change carries its digest")
+	}
+}

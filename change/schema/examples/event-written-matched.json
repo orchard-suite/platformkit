@@ -1,0 +1,15 @@
+{
+  "event": "change.written",
+  "sender": "orrery",
+  "key": "write:cloud-activity:7d4e2f61-0a3b-4c8d-9e1f-5a6b7c8d9e0f",
+  "at": "2026-11-26T20:18:40Z",
+  "of": {"sender": "orrery", "key": "run-01-stated"},
+  "digest": "sha256:631648276c5b93648131ddef01fe2882376e690c04284e39cb0a66c048381181",
+  "log": {"kind": "azure-activity", "name": "cloud-activity", "ref": "7d4e2f61-0a3b-4c8d-9e1f-5a6b7c8d9e0f"},
+  "actor": {"kind": "system", "id": "infra-runner"},
+  "applier": true,
+  "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/acme/providers/Microsoft.Web/sites/acme-api",
+  "type": "Microsoft.Web/sites",
+  "thing": {"blueprint": "azure_resource", "key": "acme-api"},
+  "operation": "Microsoft.Web/sites/config/write"
+}

@@ -1,14 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Change event",
-  "description": "One of the five change events: stated, routed, decided, ended, observed. Each later event names the change.stated event it belongs to by its sender and key. The Go validator in the platform kit's change package adds the rules a schema cannot state, among them that a stated event's digest is its statement's.",
+  "description": "One of the change events: stated, routed, decided, ended, observed, written. Each later event names the change.stated event it belongs to by its sender and key; a change.written event no gated change made names none, and the watch's verdict on it names its change.written event. The Go validator in the platform kit's change package adds the rules a schema cannot state, among them that a stated event's digest is its statement's.",
   "type": "object",
   "required": [
     "event",
     "sender",
     "key",
-    "at",
-    "digest"
+    "at"
   ],
   "properties": {
     "event": {
@@ -17,7 +16,8 @@
         "change.routed",
         "change.decided",
         "change.ended",
-        "change.observed"
+        "change.observed",
+        "change.written"
       ]
     }
   },
@@ -36,6 +36,9 @@
     },
     {
       "$ref": "#/$defs/observed"
+    },
+    {
+      "$ref": "#/$defs/written"
     }
   ],
   "$defs": {
@@ -62,6 +65,9 @@
         },
         "key": {
           "$ref": "#/$defs/plain"
+        },
+        "event": {
+          "const": "change.written"
         }
       }
     },
@@ -69,7 +75,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "statement"
+        "statement",
+        "digest"
       ],
       "properties": {
         "event": {
@@ -97,7 +104,8 @@
       "additionalProperties": false,
       "required": [
         "of",
-        "route"
+        "route",
+        "digest"
       ],
       "properties": {
         "event": {
@@ -116,7 +124,7 @@
           "$ref": "statement.json#/$defs/digest"
         },
         "of": {
-          "$ref": "#/$defs/of"
+          "$ref": "#/$defs/stated-of"
         },
         "judge": {
           "type": "object",
@@ -312,7 +320,8 @@
       "required": [
         "of",
         "by",
-        "answer"
+        "answer",
+        "digest"
       ],
       "properties": {
         "event": {
@@ -331,7 +340,7 @@
           "$ref": "statement.json#/$defs/digest"
         },
         "of": {
-          "$ref": "#/$defs/of"
+          "$ref": "#/$defs/stated-of"
         },
         "by": {
           "$ref": "statement.json#/$defs/actor"
@@ -350,7 +359,8 @@
       "required": [
         "of",
         "outcome",
-        "check"
+        "check",
+        "digest"
       ],
       "properties": {
         "event": {
@@ -369,7 +379,7 @@
           "$ref": "statement.json#/$defs/digest"
         },
         "of": {
-          "$ref": "#/$defs/of"
+          "$ref": "#/$defs/stated-of"
         },
         "outcome": {
           "enum": [
@@ -535,6 +545,116 @@
             }
           }
         }
+      },
+      "if": {
+        "properties": {
+          "of": {
+            "required": [
+              "event"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "digest"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "digest"
+        ]
+      }
+    },
+    "stated-of": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/of"
+        }
+      ],
+      "not": {
+        "required": [
+          "event"
+        ]
+      }
+    },
+    "written": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log",
+        "actor",
+        "resource",
+        "operation"
+      ],
+      "properties": {
+        "event": {
+          "const": "change.written"
+        },
+        "sender": {
+          "$ref": "#/$defs/slug"
+        },
+        "key": {
+          "$ref": "#/$defs/plain"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "digest": {
+          "$ref": "statement.json#/$defs/digest"
+        },
+        "of": {
+          "$ref": "#/$defs/stated-of"
+        },
+        "log": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name",
+            "ref"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/$defs/slug"
+            },
+            "name": {
+              "$ref": "#/$defs/slug"
+            },
+            "ref": {
+              "$ref": "#/$defs/plain"
+            }
+          }
+        },
+        "actor": {
+          "$ref": "statement.json#/$defs/actor"
+        },
+        "applier": {
+          "type": "boolean"
+        },
+        "resource": {
+          "$ref": "#/$defs/plain"
+        },
+        "type": {
+          "$ref": "#/$defs/plain"
+        },
+        "thing": {
+          "$ref": "statement.json#/$defs/ref"
+        },
+        "operation": {
+          "$ref": "#/$defs/plain"
+        }
+      },
+      "dependentRequired": {
+        "of": [
+          "digest",
+          "thing"
+        ],
+        "digest": [
+          "of"
+        ]
       }
     }
   }

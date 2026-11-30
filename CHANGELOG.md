@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.11.0](https://github.com/orchard-suite/platformkit/compare/v3.10.0...v3.11.0) (2026-11-30)
+
+### Features
+
+* **platformkit:** add the change.written event ([8d417c7](https://github.com/orchard-suite/platformkit/commit/8d417c76801b71dc9f8a7d467e34ad7cc408348a))
+
 ## [3.10.0](https://github.com/orchard-suite/platformkit/compare/v3.9.0...v3.10.0) (2026-11-28)
 
 ### Features

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.11.1](https://github.com/orchard-suite/platformkit/compare/v3.11.0...v3.11.1) (2026-11-30)
+
+### Bug Fixes
+
+* **platformkit:** keep the event schema to common keywords ([2047c36](https://github.com/orchard-suite/platformkit/commit/2047c36d2b3f0c50e7953440d620774d73c314a1))
+
 ## [3.11.0](https://github.com/orchard-suite/platformkit/compare/v3.10.0...v3.11.0) (2026-11-30)
 
 ### Features

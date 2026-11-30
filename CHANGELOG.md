@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.11.2](https://github.com/orchard-suite/platformkit/compare/v3.11.1...v3.11.2) (2026-11-30)
+
+### Bug Fixes
+
+* **platformkit:** release through the pipeline kit ([659b499](https://github.com/orchard-suite/platformkit/commit/659b499cd115f02405862eb98a780d40ce7c246e))
+
 ## [3.11.1](https://github.com/orchard-suite/platformkit/compare/v3.11.0...v3.11.1) (2026-11-30)
 
 ### Bug Fixes

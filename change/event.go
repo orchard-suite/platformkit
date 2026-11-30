@@ -582,7 +582,8 @@ type Written struct {
 }
 
 // Log names the activity log a write was read from: its kind, the
-// estate's name for it, and the log's own reference for the row.
+// estate's name for it (its reader, such as a source id), and the log's
+// own reference for the row.
 type Log struct {
 	Kind string `json:"kind"`
 	Name string `json:"name"`
@@ -617,7 +618,7 @@ func (e *Written) Validate(_ *Kinds) error {
 	if err := slug("log.kind", e.Log.Kind); err != nil {
 		return err
 	}
-	if err := slug("log.name", e.Log.Name); err != nil {
+	if err := plain("log.name", e.Log.Name, true); err != nil {
 		return err
 	}
 	if err := plain("log.ref", e.Log.Ref, true); err != nil {

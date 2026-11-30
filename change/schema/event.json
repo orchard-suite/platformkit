@@ -617,7 +617,7 @@
               "$ref": "#/$defs/slug"
             },
             "name": {
-              "$ref": "#/$defs/slug"
+              "$ref": "#/$defs/plain"
             },
             "ref": {
               "$ref": "#/$defs/plain"

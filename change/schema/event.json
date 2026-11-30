@@ -569,11 +569,7 @@
       }
     },
     "stated-of": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/of"
-        }
-      ],
+      "$ref": "#/$defs/of",
       "not": {
         "required": [
           "event"
@@ -647,14 +643,23 @@
           "$ref": "#/$defs/plain"
         }
       },
-      "dependentRequired": {
-        "of": [
-          "digest",
-          "thing"
-        ],
-        "digest": [
+      "if": {
+        "required": [
           "of"
         ]
+      },
+      "then": {
+        "required": [
+          "digest",
+          "thing"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "digest"
+          ]
+        }
       }
     }
   }

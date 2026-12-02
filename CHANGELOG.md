@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.12.0](https://github.com/orchard-suite/platformkit/compare/v3.11.3...v3.12.0) (2026-12-02)
+
+### Features
+
+* **platformkit:** read a device cert like the door ([8915235](https://github.com/orchard-suite/platformkit/commit/8915235ba43dba556e409bfc4900972d778c8f35))
+
 ## [3.11.3](https://github.com/orchard-suite/platformkit/compare/v3.11.2...v3.11.3) (2026-11-30)
 
 ### Bug Fixes

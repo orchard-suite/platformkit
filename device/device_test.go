@@ -325,3 +325,23 @@ func TestTooLargeBody(t *testing.T) {
 		t.Fatalf("status %d", res.code)
 	}
 }
+
+func TestReadReadsTheWayTheDoorDoes(t *testing.T) {
+	ca := devicetest.New(t)
+	upnOnly := ca.Issue(t, devicetest.Leaf{CN: "Laptop", UPN: "user@example.com"}).Cert
+	if got, err := device.Read(upnOnly, device.DefaultPersonFrom); err != nil || got != "user@example.com" {
+		t.Fatalf("person = %q, %v; want the UPN", got, err)
+	}
+	deviceOnly := ca.Issue(t, devicetest.Leaf{CN: "04e6f5b9"}).Cert
+	if got, err := device.Read(deviceOnly, device.DefaultPersonFrom); err != nil || got != "" {
+		t.Fatalf("person = %q, %v; want none", got, err)
+	}
+	if got, err := device.Read(deviceOnly, device.DefaultDeviceFrom); err != nil || got != "04e6f5b9" {
+		t.Fatalf("device = %q, %v; want the CN", got, err)
+	}
+	for _, spec := range []string{"", "nope"} {
+		if _, err := device.Read(deviceOnly, spec); err == nil {
+			t.Errorf("Read(%q) took a bad spec", spec)
+		}
+	}
+}

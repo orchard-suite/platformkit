@@ -46,6 +46,8 @@
 //
 // DeviceFrom defaults to "cn" and PersonFrom to "email,upn". A certificate
 // that names no device or no person is refused.
+// Read reads a certificate the same way, so a client can pick a
+// certificate the door will let in.
 package device
 
 import (
@@ -138,11 +140,11 @@ func New(cfg Config, log *slog.Logger) (*Door, error) {
 	if log == nil {
 		return nil, errors.New("device: a logger is required")
 	}
-	device, err := parseSelector(cfg.DeviceFrom, "cn")
+	device, err := parseSelector(cfg.DeviceFrom, DefaultDeviceFrom)
 	if err != nil {
 		return nil, fmt.Errorf("device: DeviceFrom: %w", err)
 	}
-	person, err := parseSelector(cfg.PersonFrom, "email,upn")
+	person, err := parseSelector(cfg.PersonFrom, DefaultPersonFrom)
 	if err != nil {
 		return nil, fmt.Errorf("device: PersonFrom: %w", err)
 	}

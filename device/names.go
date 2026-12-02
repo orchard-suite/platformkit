@@ -13,6 +13,25 @@ var (
 	OIDUPN = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 311, 20, 2, 3}
 )
 
+// DefaultDeviceFrom and DefaultPersonFrom are where a door reads the
+// device and the person when its Config leaves them empty.
+const (
+	DefaultDeviceFrom = "cn"
+	DefaultPersonFrom = "email,upn"
+)
+
+// Read returns the value spec names in c, read the way a door reads it:
+// the first of spec's comma-separated sources that is present, or "". The
+// package doc lists the sources. A client uses it to pick a certificate a
+// door will let in.
+func Read(c *x509.Certificate, spec string) (string, error) {
+	sel, err := parseSelector(spec, "")
+	if err != nil {
+		return "", err
+	}
+	return sel.read(c), nil
+}
+
 // source reads one value from a certificate, or "".
 type source func(*x509.Certificate) string
 

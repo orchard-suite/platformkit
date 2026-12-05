@@ -1,7 +1,7 @@
 # platformkit
 
 The shared plumbing every platform app is built from, so a rule is written
-once and holds everywhere. A Go module of eight packages:
+once and holds everywhere. A Go module of nine packages:
 
 | Package | What it does |
 | --- | --- |
@@ -13,6 +13,7 @@ once and holds everywhere. A Go module of eight packages:
 | `dispatch` | The incident desk's client for a product: `Send` an event to people, groups, or chains, `DeclareKinds` so people can choose how each kind reaches them, `RecordChange` (its service, the catalog things it touched, its run, and its record), `Heartbeat`, `OpenIncidents`, `OpenIncident`, and `OnCall`. A nil client sends and reads nothing. |
 | `device` | The device door for routes a device posts to. Checks the `Authorization: Device <JWS>` assertion a device signs with its own key: the chain to the estate's device authority for client authentication, validity, revocation by each certificate's CRL distribution point, the audience, method, address, body hash, and life, and a replay cache of `jti`. Names the device and its person from the certificate. `device/devicetest` mints an authority, device certificates, and revocation lists in memory, and signs assertions. |
 | `change` | The change statement, the suite's one shape for a change to a live thing: who asks, what it touches, the digest of the exact artifact, where it runs, and its predicted effects. `Validate` refuses a value, a secret, or an email outside a person field; `Digest` is the statement's identity (RFC 8785 over it, empty values left out); `Diff` names what differs when the applier recomputes it. The base effect kinds in two families (exposure: `opens`, `grants`, `loses`, `costs`; disruption: `stops`, `cuts`), and an estate's own kinds from a file of kinds (`LoadKinds`) or from the kinds list of its gate pack (`PackKinds`). The change events (`Stated`, `Routed`, `Decided`, `Ended`, `Observed`, and `Written`, a write an activity log recorded, which names the change it matched or none when nobody stated it) with `Decode`, all named in `Events`. `Ref.Validate`, `EventRef.Validate`, `Writer.Validate`, `Artifact.Validate`, `Unknown.Validate`, and `Plain` check a thing, an event, or a part of a statement named outside one; `ValidateRoute`, `Draft.Validate`, and `Judge.Validate` check a judge's answer before any event carries it. `change/schema` is the same contract as JSON Schema for any other language, held to the Go validator by worked examples. |
+| `events` | The suite's one shape for an event on an estate's broker (Orchard decisions 1004 and 1008): a CloudEvents 1.0 event in structured JSON. `New` puts the suite's fields (actor, authority, cause, effects) both in extension attributes a broker can filter on and under `suite` in the data; `Parse` reads any CloudEvents 1.0 event, a cloud's own change events included, and refuses one that is not. A `Receiver` takes events from a `Source` and hands each, once, to the handler for its type. The only handler is `Reread`: it reads the thing the event names again from its source, then acts on what it read, never on the event's text alone. Keys are kept in a `MemoryStore` or a `SQLStore` (Postgres or SQLite) in the member's own database, and `<service>.events.received` counts each delivery by type and outcome. `events/servicebus` is the Azure Service Bus source, signed in with the member's workload identity. |
 
 ## Use
 
@@ -56,6 +57,18 @@ Inside the handler, `device.From(r.Context())` is the device: its `ID`,
 exact bytes the device signed. A device signs with `device.Sign(req, key,
 chain, audience)`; the package doc lists every check and the values
 `DeviceFrom` and `PersonFrom` take.
+
+A member that takes events from the estate's broker reads each thing again
+before it acts:
+
+```go
+cred, err := azidentity.NewWorkloadIdentityCredential(nil)
+src, err := servicebus.Open(servicebus.Config{Namespace: "acme-events", Topic: "estate.azure", Subscription: "myapp"}, cred)
+store, err := events.NewSQLStore(ctx, db, events.SQLite, "")
+recv, err := events.NewReceiver(events.Config{Service: "myapp", Source: src, Store: store, Log: log})
+recv.Handle("Microsoft.KeyVault.SecretNewVersionCreated", events.Reread(readSecret, renew))
+go recv.Run(ctx)
+```
 
 An app does not describe itself to Orrery at runtime. Its `orrery.yaml`
 stays at the repository root, and Muster, the forge reader, reads it from

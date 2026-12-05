@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.13.0](https://github.com/orchard-suite/platformkit/compare/v3.12.0...v3.13.0) (2026-12-05)
+
+### Features
+
+* **platformkit:** take events off the broker once ([8a5d139](https://github.com/orchard-suite/platformkit/commit/8a5d1398d61315bb5b4203de79cf17d8e29ac49b))
+
 ## [3.12.0](https://github.com/orchard-suite/platformkit/compare/v3.11.3...v3.12.0) (2026-12-02)
 
 ### Features

@@ -77,3 +77,18 @@ func TestEachEventReadsEveryPage(t *testing.T) {
 		t.Fatalf("asked %v", queries)
 	}
 }
+
+func TestEventsNarrowsToOneTarget(t *testing.T) {
+	var asked string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = r.URL.RawQuery
+		io.WriteString(w, `{"events":[]}`)
+	}))
+	defer srv.Close()
+	if _, err := New(srv.URL, "t", "tally").Events(t.Context(), Query{System: "azure", TargetKind: "resource", TargetID: "/subscriptions/s1"}); err != nil {
+		t.Fatal(err)
+	}
+	if asked != "kind=resource&system=azure&target=%2Fsubscriptions%2Fs1" {
+		t.Fatalf("asked %s", asked)
+	}
+}

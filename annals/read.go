@@ -68,6 +68,11 @@ type Query struct {
 	Verb        string
 	Cause       string
 	CauseSource string
+	// System, TargetKind, and TargetID narrow to records whose target is
+	// one thing, as its sender names it.
+	System     string
+	TargetKind string
+	TargetID   string
 	// Limit is records per page: 50 when zero, at most 500.
 	Limit int
 	// Cursor is the Next of the page before.
@@ -92,7 +97,7 @@ func (c *Client) Events(ctx context.Context, q Query) (*Page, error) {
 	if !q.Until.IsZero() {
 		v.Set("until", q.Until.UTC().Format(time.RFC3339Nano))
 	}
-	for _, f := range []struct{ name, v string }{{"source", q.Source}, {"verb", q.Verb}, {"cause", q.Cause}, {"cause_source", q.CauseSource}, {"cursor", q.Cursor}} {
+	for _, f := range []struct{ name, v string }{{"source", q.Source}, {"verb", q.Verb}, {"cause", q.Cause}, {"cause_source", q.CauseSource}, {"system", q.System}, {"kind", q.TargetKind}, {"target", q.TargetID}, {"cursor", q.Cursor}} {
 		if f.v != "" {
 			v.Set(f.name, f.v)
 		}

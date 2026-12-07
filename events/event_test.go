@@ -114,3 +114,18 @@ func TestIntegerExtensionsKeepTheirType(t *testing.T) {
 		t.Fatalf("%s", b)
 	}
 }
+
+func TestMemorySenderPutsEventsOnTheMemoryBroker(t *testing.T) {
+	into := NewMemorySource()
+	s := &MemorySender{Into: into}
+	e, err := New("k1", "tally", "cost.period_closed", "acct", time.Now(), Suite{Actor: "system:tally"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Send(t.Context(), e); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Sent) != 1 || into.Waiting() != 1 {
+		t.Fatalf("sent %d, waiting %d", len(s.Sent), into.Waiting())
+	}
+}

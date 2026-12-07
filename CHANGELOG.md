@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.15.0](https://github.com/orchard-suite/platformkit/compare/v3.14.0...v3.15.0) (2026-12-07)
+
+### Features
+
+* **platformkit:** read changes to a set of things ([5edaa13](https://github.com/orchard-suite/platformkit/commit/5edaa1353febaa4e7bd0c4bea7cc6fa71895509f))
+
 ## [3.14.0](https://github.com/orchard-suite/platformkit/compare/v3.13.0...v3.14.0) (2026-12-07)
 
 ### Features

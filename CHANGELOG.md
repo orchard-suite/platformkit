@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.14.0](https://github.com/orchard-suite/platformkit/compare/v3.13.0...v3.14.0) (2026-12-07)
+
+### Features
+
+* **platformkit:** send events and read one target ([d6dc14f](https://github.com/orchard-suite/platformkit/commit/d6dc14fd3c9412856afe4e3ed9ab49573b615946))
+
 ## [3.13.0](https://github.com/orchard-suite/platformkit/compare/v3.12.0...v3.13.0) (2026-12-05)
 
 ### Features

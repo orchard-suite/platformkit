@@ -92,3 +92,18 @@ func TestEventsNarrowsToOneTarget(t *testing.T) {
 		t.Fatalf("asked %s", asked)
 	}
 }
+
+func TestEventsNarrowsToASetOfThings(t *testing.T) {
+	var asked string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = r.URL.RawQuery
+		io.WriteString(w, `{"events":[]}`)
+	}))
+	defer srv.Close()
+	if _, err := New(srv.URL, "t", "tally").Events(t.Context(), Query{Things: []string{"workload:acme-api", "azure_resource_group:rg-app"}}); err != nil {
+		t.Fatal(err)
+	}
+	if asked != "thing=workload%3Aacme-api&thing=azure_resource_group%3Arg-app" {
+		t.Fatalf("asked %s", asked)
+	}
+}

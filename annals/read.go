@@ -73,6 +73,10 @@ type Query struct {
 	System     string
 	TargetKind string
 	TargetID   string
+	// Things narrows to records that name any of these catalog entities,
+	// blueprint:key: each change that touched one, stated or not, and
+	// each sighting on one.
+	Things []string
 	// Limit is records per page: 50 when zero, at most 500.
 	Limit int
 	// Cursor is the Next of the page before.
@@ -101,6 +105,9 @@ func (c *Client) Events(ctx context.Context, q Query) (*Page, error) {
 		if f.v != "" {
 			v.Set(f.name, f.v)
 		}
+	}
+	for _, t := range q.Things {
+		v.Add("thing", t)
 	}
 	if q.Limit > 0 {
 		v.Set("limit", strconv.Itoa(q.Limit))

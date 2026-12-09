@@ -2,13 +2,18 @@ name: CI
 
 on:
   pull_request:
-  # The release runs this beside its version, as a witness that holds nothing up.
-  workflow_call:
+  # Every push to main runs the check again from a clean checkout, as a
+  # witness in a run of its own beside the release (ORC-5004).
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
 
 permissions:
   contents: read
 
-# A newer push to a pull request cancels its older run; a release's call is
+# A newer push to a pull request cancels its older run; a push to main is
 # its own group and is never cancelled.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}

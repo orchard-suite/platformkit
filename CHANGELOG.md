@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.16.0](https://github.com/orchard-suite/platformkit/compare/v3.15.0...v3.16.0) (2026-12-17)
+
+### Features
+
+* **platformkit:** say a route reason in plain words ([f7478d6](https://github.com/orchard-suite/platformkit/commit/f7478d645dcee54c287c9611864a78101f1ec72e))
+
 ## [3.15.0](https://github.com/orchard-suite/platformkit/compare/v3.14.0...v3.15.0) (2026-12-07)
 
 ### Features

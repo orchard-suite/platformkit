@@ -7,5 +7,5 @@
   "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
   "judge": {"name": "trellis", "version": "2.4.0", "pack": "gate"},
   "route": {"to": "no_one"},
-  "reasons": [{"effect": 0, "rule": "tags-only", "proof": "measured"}]
+  "reasons": [{"effect": 0, "rule": "tags-only", "proof": "measured", "says": "Only tags change on the app, which the place sends alone"}]
 }

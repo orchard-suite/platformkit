@@ -310,6 +310,9 @@
               "rehearsed",
               "measured"
             ]
+          },
+          "says": {
+            "$ref": "#/$defs/plain"
           }
         }
       }

@@ -174,7 +174,9 @@ type Grant struct {
 
 // RouteReason is why the route came: an effect, an unknown part, a fence,
 // or a rule about the change as a whole, such as a runner's own approval
-// rule before a judge answers for it.
+// rule before a judge answers for it. On a route to people a rule reason
+// names a rule that asked; on a route of no one it names a rule that judged
+// the change and let it pass.
 type RouteReason struct {
 	// Effect is the index of the statement's effect it is about.
 	Effect *int `json:"effect,omitempty"`
@@ -186,6 +188,10 @@ type RouteReason struct {
 	Rule string `json:"rule,omitempty"`
 	// Proof is the level of proof the judge held for the effect.
 	Proof string `json:"proof,omitempty"`
+	// Says is the reason in plain words for the person who reads the run,
+	// such as "1 principal gains access to the vault". It names parts and
+	// things, never a value.
+	Says string `json:"says,omitempty"`
 }
 
 // Draft is what a pack that does not count yet would have answered.
@@ -348,6 +354,9 @@ func validateRoute(name string, r Route, reasons []RouteReason) error {
 			return refuse("bad_proof", "%s.proof must be one of %s", rn, strings.Join(proofs, ", "))
 		}
 		if err := plain(rn+".rule", re.Rule, false); err != nil {
+			return err
+		}
+		if err := plain(rn+".says", re.Says, false); err != nil {
 			return err
 		}
 	}

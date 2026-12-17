@@ -70,6 +70,8 @@ func TestFences(t *testing.T) {
 		{"bad_quorum", Routed{Header: head(true), Judge: judge, Route: Route{To: RoutePeople, Grants: people.Grants}}},
 		{"empty_reason", Routed{Header: head(true), Judge: judge, Route: people, Reasons: []RouteReason{{Proof: ProofClaimed}}}},
 		{"email_in_name", Routed{Header: head(true), Judge: judge, Route: people, Reasons: []RouteReason{{Effect: &zero, Rule: "ask user@example.com"}}}},
+		{"email_in_name", Routed{Header: head(true), Judge: judge, Route: people, Reasons: []RouteReason{{Rule: "grants", Says: "user@example.com gains access"}}}},
+		{"value_in_name", Routed{Header: head(true), Judge: judge, Route: Route{To: RouteNoOne}, Reasons: []RouteReason{{Rule: "tags-only", Says: "sets env=prod"}}}},
 	}
 	for _, c := range cases {
 		if got := Reason(c.e.Validate(nil)); got != c.reason {

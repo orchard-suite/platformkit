@@ -123,4 +123,19 @@ func TestToolsAndCallAreLentAndSentOnce(t *testing.T) {
 	if as["person"] != "user@example.com" || as["run"] != "r1" || as["entity"].(map[string]any)["key"] != "shop-api" {
 		t.Fatalf("%v", as)
 	}
+	if _, ok := as["agent"]; ok {
+		t.Fatalf("a person's lend names no agent: %v", as)
+	}
+	// A lend to the caller's own agent names the agent, and no person.
+	agent := &Lend{Agent: "cost-review", Action: "lane_agent", Entity: repo}
+	if _, err := c.Tools(t.Context(), repo, agent); err != nil || listed != "action=lane_agent&agent=cost-review&entity=repository%3Ashop-api" {
+		t.Fatalf("query %s %v", listed, err)
+	}
+	if _, err := c.CallTool(t.Context(), "queue_depth", ToolCall{Entity: &repo, As: agent}); err != nil {
+		t.Fatal(err)
+	}
+	as = sent["as"].(map[string]any)
+	if _, ok := as["person"]; ok || as["agent"] != "cost-review" {
+		t.Fatalf("%v", as)
+	}
 }

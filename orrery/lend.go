@@ -159,9 +159,13 @@ func (c *Client) TargetsFor(ctx context.Context, action, email string) ([]Target
 
 // Lend says whose request a tool call serves: the person, the action they
 // asked in, the entity the request is on, and, when a run was granted more
-// tiers, that run. The token's role must hold tools.lend.
+// tiers, that run. Agent in place of Person lends the call to the caller's
+// own agent that works for nobody: the call is the caller's, named for that
+// agent, with the tiers of the action while the caller may ask for it on
+// the entity, and no run's. The token's role must hold tools.lend.
 type Lend struct {
-	Person string    `json:"person"`
+	Person string    `json:"person,omitempty"`
+	Agent  string    `json:"agent,omitempty"`
 	Action string    `json:"action"`
 	Entity EntityRef `json:"entity"`
 	Run    string    `json:"run,omitempty"`
@@ -180,7 +184,10 @@ type Tool struct {
 // lend, it lists what a call lent to that person's request may reach.
 func (c *Client) Tools(ctx context.Context, entity EntityRef, lend *Lend) ([]Tool, error) {
 	q := url.Values{"entity": {entity.ID()}}
-	if lend != nil {
+	if lend != nil && lend.Agent != "" {
+		q.Set("agent", lend.Agent)
+		q.Set("action", lend.Action)
+	} else if lend != nil {
 		q.Set("for", lend.Person)
 		q.Set("action", lend.Action)
 		if lend.Run != "" {

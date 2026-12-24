@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.17.0](https://github.com/orchard-suite/platformkit/compare/v3.16.0...v3.17.0) (2026-12-24)
+
+### Features
+
+* **platformkit:** lend a tool to an agent ([6878d30](https://github.com/orchard-suite/platformkit/commit/6878d30c007b9cf936a126834b8bf8ffe74e6672))
+
 ## [3.16.0](https://github.com/orchard-suite/platformkit/compare/v3.15.0...v3.16.0) (2026-12-17)
 
 ### Features

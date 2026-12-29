@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.17.1](https://github.com/orchard-suite/platformkit/compare/v3.17.0...v3.17.1) (2026-12-29)
+
+### Bug Fixes
+
+* **platformkit:** name its service by its own key ([03353fd](https://github.com/orchard-suite/platformkit/commit/03353fdb9d6522621f0d9decf500fbadb9e761de))
+
 ## [3.17.0](https://github.com/orchard-suite/platformkit/compare/v3.16.0...v3.17.0) (2026-12-24)
 
 ### Features

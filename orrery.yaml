@@ -71,3 +71,9 @@ features:
   status: released
   surfaces:
     pages: [dispatch]
+- id: agent-name
+  title: The agent a command runs under
+  domain: clients
+  status: released
+  surfaces:
+    pages: [agent]

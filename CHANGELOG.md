@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.18.0](https://github.com/orchard-suite/platformkit/compare/v3.17.1...v3.18.0) (2026-12-30)
+
+### Features
+
+* **platformkit:** name the agent a command runs under ([64b4388](https://github.com/orchard-suite/platformkit/commit/64b4388f328f25a4564ce0dbcc718cb1cb065ade))
+
 ## [3.17.1](https://github.com/orchard-suite/platformkit/compare/v3.17.0...v3.17.1) (2026-12-29)
 
 ### Bug Fixes

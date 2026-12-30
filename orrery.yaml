@@ -5,3 +5,69 @@ service: github/orchard-suite/platformkit
 icon:
   name: platformkit
   file: logo.svg
+# What platformkit gives an app. A library has no route or command, so a
+# feature names its package as its page. An id never changes: a commit names
+# one as `Feature: <id>`. A change that adds or removes a way in changes
+# this list in the same commit.
+domains:
+- id: doors
+  title: Who may come in
+- id: signals
+  title: What an app says about itself
+- id: clients
+  title: Calling the suite
+features:
+- id: door
+  title: People signed in at the front door
+  domain: doors
+  status: released
+  surfaces:
+    pages: [door]
+- id: device
+  title: Devices that post with their own key
+  domain: doors
+  status: released
+  surfaces:
+    pages: [device]
+- id: telemetry
+  title: Traces, metrics, and logs in one call
+  domain: signals
+  status: released
+  surfaces:
+    pages: [telemetry]
+- id: browser-telemetry
+  title: Telemetry from the browser
+  domain: signals
+  status: released
+  surfaces:
+    pages: [faro]
+- id: events
+  title: "Events on the estate's broker"
+  domain: signals
+  status: released
+  surfaces:
+    pages: [events]
+- id: changes
+  title: One shape for a change to a live thing
+  domain: signals
+  status: released
+  surfaces:
+    pages: [change]
+- id: catalog
+  title: "The catalog's client"
+  domain: clients
+  status: released
+  surfaces:
+    pages: [orrery]
+- id: audit
+  title: "The audit log's client"
+  domain: clients
+  status: released
+  surfaces:
+    pages: [annals]
+- id: incidents
+  title: "The incident desk's client"
+  domain: clients
+  status: released
+  surfaces:
+    pages: [dispatch]

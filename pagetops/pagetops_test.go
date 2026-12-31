@@ -8,9 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const shell = `<!doctype html><meta name=viewport content="width=device-width"><style>body{margin:0;font:16px/20px sans-serif}h1,p{margin:0 0 8px}nav{height:40px}</style><nav>The app</nav><main>%s</main>`
+
+func init() { missing = 6 * time.Second }
 
 const good = `<h1>Orders</h1><p>12 open</p><p><button>Filter</button> <button>Sort</button></p>`
 

@@ -25,6 +25,12 @@ features:
   status: released
   surfaces:
     pages: [door]
+- id: guard
+  title: A port shut by default, with a watch for misuse
+  domain: doors
+  status: released
+  surfaces:
+    pages: [guard]
 - id: device
   title: Devices that post with their own key
   domain: doors

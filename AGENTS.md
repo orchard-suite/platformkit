@@ -14,6 +14,9 @@ browser relay, and the catalog, Annals, and incident desk clients. Read `README.
   attributes stay low-cardinality: never a person, an id, or a path.
 - Never log a person's email or a token. Log both branches of a decision
   about who is let in.
+- `guard` is shut by default: nothing in it may let a request through that
+  names nobody and no public door. Its metric names and labels are what every
+  estate's alerts read, so a change to one is a `feat!`.
 - `annals/event.go` is Annals' contract. Its limits and reasons change
   only together with Annals' published schema.
 - Tests are focused and need no network. No real names or emails in them.

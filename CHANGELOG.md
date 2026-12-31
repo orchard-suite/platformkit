@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.1](https://github.com/orchard-suite/platformkit/compare/v3.19.0...v3.19.1) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** measure every page in one font ([83e3ec5](https://github.com/orchard-suite/platformkit/commit/83e3ec5b80b6fc932add4c35bdc8ae872d449cb1))
+
 ## [3.19.0](https://github.com/orchard-suite/platformkit/compare/v3.18.0...v3.19.0) (2026-12-31)
 
 ### Features

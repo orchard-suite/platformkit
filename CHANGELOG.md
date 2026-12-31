@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.22.0](https://github.com/orchard-suite/platformkit/compare/v3.21.0...v3.22.0) (2026-12-31)
+
+### Features
+
+* **platformkit:** read a person from any proxy ([7eb82a5](https://github.com/orchard-suite/platformkit/commit/7eb82a505075d09570d2bbb06b8199ff5477a51e))
+
 ## [3.21.0](https://github.com/orchard-suite/platformkit/compare/v3.20.0...v3.21.0) (2026-12-31)
 
 ### Features

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.5](https://github.com/orchard-suite/platformkit/compare/v3.19.4...v3.19.5) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** measure an open drawer as the page ([06190f3](https://github.com/orchard-suite/platformkit/commit/06190f302b0a638860e492e2f6c329434cf3edd6))
+
 ## [3.19.4](https://github.com/orchard-suite/platformkit/compare/v3.19.3...v3.19.4) (2026-12-31)
 
 ### Bug Fixes

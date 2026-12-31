@@ -305,3 +305,16 @@ func TestAKeyARouteReadItselfIsWatched(t *testing.T) {
 	// Outside a port it does nothing.
 	UnknownKey(httptest.NewRequest("GET", "/", nil), "key")
 }
+
+func TestAPersonIsWhoTheNamedProxySays(t *testing.T) {
+	p := port(t, Config{Kind: People, Person: func(r *http.Request) string { return r.Header.Get("X-Auth-Email") }}, map[string]http.HandlerFunc{"GET /a": answer(200)})
+	for header, want := range map[string]int{"X-Auth-Email": 200, "X-Forwarded-Email": 401} {
+		r := httptest.NewRequest("GET", "/a", nil)
+		r.Header.Set(header, "person@example.com")
+		w := httptest.NewRecorder()
+		p.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("%s: %d, want %d", header, w.Code, want)
+		}
+	}
+}

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.7](https://github.com/orchard-suite/platformkit/compare/v3.19.6...v3.19.7) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** say what a page shows when its part is not there ([38359ab](https://github.com/orchard-suite/platformkit/commit/38359abc1c3a07676bf954116dc37cae1f441c2c))
+
 ## [3.19.6](https://github.com/orchard-suite/platformkit/compare/v3.19.5...v3.19.6) (2026-12-31)
 
 ### Bug Fixes

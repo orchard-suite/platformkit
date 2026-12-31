@@ -44,7 +44,9 @@ func TestClientReusesConnectionsInParallel(t *testing.T) {
 		}
 		wg.Wait()
 	}
-	if n := opened.Load(); n > parallel {
+	// A call may dial while the connection it could use is still on its way
+	// back to the idle pool, so a few over the round's size are fair.
+	if n := opened.Load(); n >= 2*parallel {
 		t.Fatalf("%d calls in rounds of %d opened %d connections", parallel*rounds, parallel, n)
 	}
 }

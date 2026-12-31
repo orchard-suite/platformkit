@@ -14,6 +14,8 @@ domains:
   title: Who may come in
 - id: signals
   title: What an app says about itself
+- id: pages
+  title: The pages people open
 - id: clients
   title: Calling the suite
 features:
@@ -41,6 +43,12 @@ features:
   status: released
   surfaces:
     pages: [faro]
+- id: page-tops
+  title: A check on the top of every page
+  domain: pages
+  status: released
+  surfaces:
+    pages: [pagetops]
 - id: events
   title: "Events on the estate's broker"
   domain: signals

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.2](https://github.com/orchard-suite/platformkit/compare/v3.19.1...v3.19.2) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** wait for a page that draws late ([6086891](https://github.com/orchard-suite/platformkit/commit/60868913955158ddf548cca342caa84683c85074))
+
 ## [3.19.1](https://github.com/orchard-suite/platformkit/compare/v3.19.0...v3.19.1) (2026-12-31)
 
 ### Bug Fixes

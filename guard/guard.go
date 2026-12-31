@@ -83,6 +83,10 @@ type Config struct {
 	Public []Door
 	// Key reads the key a machine sent. Nil reads Authorization.
 	Key func(*http.Request) string
+	// Person reads who the proxy in front says the person is, and empty when
+	// it named nobody. Nil reads the front door's header. Set it for a member
+	// that runs behind another proxy, whose headers are settings.
+	Person func(*http.Request) string
 	// AddressHeader is the header the proxy in front writes the caller's
 	// address to, such as Cf-Connecting-Ip. Name one only where the proxy
 	// replaces what a caller sent. Empty takes the connection's own.
@@ -125,6 +129,12 @@ func New(mux *Mux, cfg Config, log *slog.Logger) (*Port, error) {
 			return nil, fmt.Errorf("guard: public door %q is no route of this port", d.Pattern)
 		}
 		public[d.Pattern] = d
+	}
+	if cfg.Person == nil {
+		cfg.Person = func(r *http.Request) string {
+			who, _ := door.Read(r)
+			return who.Email
+		}
 	}
 	if cfg.Key == nil {
 		cfg.Key = func(r *http.Request) string { return r.Header.Get("Authorization") }
@@ -239,8 +249,8 @@ func UnknownKey(r *http.Request, key string) {
 // caller is who the request says it is: a person the door named, or a key.
 func (p *Port) caller(r *http.Request) (string, bool) {
 	if p.cfg.Kind == People {
-		who, ok := door.Read(r)
-		return who.Email, ok
+		who := strings.TrimSpace(p.cfg.Person(r))
+		return who, who != ""
 	}
 	key := strings.TrimSpace(p.cfg.Key(r))
 	return key, key != ""

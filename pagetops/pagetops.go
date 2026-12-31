@@ -99,7 +99,8 @@ type Config struct {
 	// Views are the names of the member's views. Each must be the view of a
 	// page on the list, or be named as no page.
 	Views []string
-	// Write saves what the pages have to the list, and never raises one.
+	// Write saves what the pages have to the list, and never raises one. What
+	// is still wrong with a page once it is saved is still a fault.
 	Write bool
 	// Chrome is the browser's path; "" looks for one.
 	Chrome string
@@ -124,6 +125,8 @@ type Found struct {
 	Starts string
 	// Faults are what is wrong, each a sentence.
 	Faults []string
+	// titled is whether what the page is for holds the page's title.
+	titled bool
 }
 
 var screens = []screen{
@@ -225,6 +228,12 @@ func Run(ctx context.Context, c Config) ([]Found, error) {
 		if err := write(c.File, list, found); err != nil {
 			return nil, err
 		}
+		for i := range found {
+			if f := &found[i]; f.Read {
+				f.Page = list.Pages[i/len(screens)]
+				f.Faults = judge(f.Page, *f, f.titled)
+			}
+		}
 	}
 	return found, nil
 }
@@ -262,7 +271,8 @@ func one(ctx context.Context, b *browser, visit string, c Config, p Page, s scre
 	}
 	f.Read = true
 	f.Top, f.Lines, f.Starts = m.Top, m.Above, words(m.First)
-	f.Faults = judge(p, f, m.Title)
+	f.titled = m.Title
+	f.Faults = judge(p, f, f.titled)
 	return f
 }
 
@@ -400,7 +410,7 @@ func Say(found []Found) (string, bool) {
 			continue
 		}
 		bad++
-		fmt.Fprintf(&out, "%s, %s:\n", f.Page.Path, f.Screen)
+		fmt.Fprintf(&out, "%s, %s:\n", strings.TrimSpace(f.Page.On+" "+f.Page.Path), f.Screen)
 		for _, s := range f.Faults {
 			fmt.Fprintf(&out, "  - %s\n", s)
 		}

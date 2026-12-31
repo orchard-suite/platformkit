@@ -65,12 +65,12 @@ func main() {
 	}
 	if *all {
 		for _, f := range found {
-			fmt.Printf("%d\t%d\t%s\t%s\t%s\n", f.Top, len(f.Lines), f.Screen, f.Page.Path, strings.Join(f.Lines, " // "))
+			fmt.Printf("%d\t%d\t%s\t%s\t%s\n", f.Top, len(f.Lines), f.Screen, strings.TrimSpace(f.Page.On+" "+f.Page.Path), strings.Join(f.Lines, " // "))
 		}
 	}
 	said, ok := pagetops.Say(found)
 	fmt.Println(said)
-	if !ok && !c.Write {
+	if !ok {
 		os.Exit(1)
 	}
 }

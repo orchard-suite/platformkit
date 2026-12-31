@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.3](https://github.com/orchard-suite/platformkit/compare/v3.19.2...v3.19.3) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** say what is wrong after a write too ([2264b93](https://github.com/orchard-suite/platformkit/commit/2264b93bd52877bce986c9d6209682661c8bffe7))
+
 ## [3.19.2](https://github.com/orchard-suite/platformkit/compare/v3.19.1...v3.19.2) (2026-12-31)
 
 ### Bug Fixes

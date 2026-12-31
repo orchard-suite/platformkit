@@ -60,7 +60,8 @@ func TestPages(t *testing.T) {
 		"/beside":    `<div style="display:flex"><nav style="height:600px">One<br>Two<br>Three</nav><div>` + good + table + `</div></div>`,
 		"/set":       `<h1>Orders</h1><p>12 open</p><p><label style="display:inline-block">Who<br><input></label> <a href="/" style="display:inline-block">4<br>Mine</a></p>` + table,
 		"/font":      `<h1>Orders</h1><div style="display:flex;flex-wrap:wrap;gap:8px;font-family:Verdana,DejaVu Sans"><div>Every order of this week</div><div>Back to the front desk now</div></div><p>12 open</p>` + table,
-		"/late":      good + `<script>setTimeout(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<table class=it><tr><td>Order from Ada</table>'),600)</script>`,
+		"/late":      good + `<script>setTimeout(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<table class=it><tr><td>Order from Ada</table>'),2500)</script>`,
+		"/busy":      good + `<table class=it><tr><td>Order from Ada<td aria-busy=true></table>`,
 		"/tallalert": `<div role=alert><p>One.</p><p>Two.</p></div>` + good + table,
 		"/added":     good + `<p>A new helpful sentence</p>` + table,
 		"/inside":    good + `<div class=it><p>Start here</p><p>Order from Ada</p></div>`,
@@ -69,7 +70,7 @@ func TestPages(t *testing.T) {
 		"/title":     `<div class=it>` + good + `</div>`,
 		"/owed":      good + `<p>four</p><p>five</p>` + table,
 	}
-	holds := []string{"/good", "/set", "/alert", "/hidden", "/loose", "/beside", "/font", "/late"}
+	holds := []string{"/good", "/set", "/alert", "/hidden", "/loose", "/beside", "/font", "/late", "/busy"}
 	list := []string{}
 	for _, p := range holds {
 		list = append(list, entry(p, 3, "order from ada", ""))

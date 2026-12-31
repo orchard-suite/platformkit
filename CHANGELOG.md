@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.6](https://github.com/orchard-suite/platformkit/compare/v3.19.5...v3.19.6) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** wait half a minute for a page to draw ([a423ef5](https://github.com/orchard-suite/platformkit/commit/a423ef5314aa1e9129547e344cf6222f2602cd04))
+
 ## [3.19.5](https://github.com/orchard-suite/platformkit/compare/v3.19.4...v3.19.5) (2026-12-31)
 
 ### Bug Fixes

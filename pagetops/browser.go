@@ -236,10 +236,14 @@ func (b *browser) visit(ctx context.Context) (string, error) {
 	return made.ID, err
 }
 
+// missing is how long a page has to draw what it is for. A machine at work
+// on other things draws slowly, and only a page with a fault waits it out.
+var missing = 30 * time.Second
+
 // read opens one address on one screen and measures its top once the page
 // has stopped moving: nothing on the wire and the same answer for a while.
 func (b *browser) read(ctx context.Context, visit, address, at string, headers map[string]string, s screen, shot string) (*measured, error) {
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, missing+30*time.Second)
 	defer cancel()
 	var made struct {
 		TargetID  string `json:"targetId"`
@@ -373,7 +377,7 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 			same = 0
 		}
 		last = now
-		if now == nil && !waited {
+		if now == nil && time.Since(began) < missing {
 			continue
 		}
 		if same < need {

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.22.1](https://github.com/orchard-suite/platformkit/compare/v3.22.0...v3.22.1) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** take the newest security patches ([a23f86d](https://github.com/orchard-suite/platformkit/commit/a23f86d36e7cc2b2c1f9e8345ec48752a37979d6))
+
 ## [3.22.0](https://github.com/orchard-suite/platformkit/compare/v3.21.0...v3.22.0) (2026-12-31)
 
 ### Features

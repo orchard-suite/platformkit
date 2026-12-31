@@ -49,7 +49,8 @@ type Top struct {
 	At string `json:"at,omitempty"`
 	// Above is how many lines sit above what the page is for.
 	Above int `json:"above"`
-	// Starts is its first words as they are drawn, without numbers and days.
+	// Starts is its first words as they are drawn, without numbers and days:
+	// three of them, or fewer where what comes next changes with the data.
 	Starts string `json:"starts"`
 }
 
@@ -161,6 +162,10 @@ func ReadList(file string) (List, error) {
 
 var changing = regexp.MustCompile(`(?i)[0-9]+|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b|\b(?:am|pm|today|yesterday|tomorrow|ago)\b`)
 
+// kept is how many first words the list keeps: a part put above the data
+// changes them all, and past them the data itself speaks.
+const kept = 3
+
 // words keeps what a page says whatever the day: numbers and dates go.
 func words(s string) string {
 	s = changing.ReplaceAllString(s, "")
@@ -170,10 +175,13 @@ func words(s string) string {
 			out = append(out, strings.ToLower(w))
 		}
 	}
-	if len(out) > 5 {
-		out = out[:5]
-	}
-	return strings.Join(out, " ")
+	return few(strings.Join(out, " "), kept+2)
+}
+
+// few is the first n words of s.
+func few(s string, n int) string {
+	w := strings.Fields(s)
+	return strings.Join(w[:min(n, len(w))], " ")
 }
 
 // Run opens every page and answers what each screen shows. An error is a run
@@ -306,7 +314,7 @@ func judge(p Page, f Found, title bool) []string {
 	if n > was.Above {
 		faults = append(faults, fmt.Sprintf("%d lines sit above %s, and it had %d", n, p.For, was.Above))
 	}
-	if f.Starts != was.Starts {
+	if !strings.HasPrefix(f.Starts+" ", strings.TrimSpace(was.Starts)+" ") && was.Starts != "" {
 		faults = append(faults, fmt.Sprintf("%s starts with %q, and it started with %q", p.For, f.Starts, was.Starts))
 	}
 	return faults
@@ -376,7 +384,7 @@ func write(file string, l List, found []Found) error {
 		}
 		p := &l.Pages[i/len(screens)]
 		had := p.top(f.Screen)
-		now := &Top{Above: len(f.Lines), Starts: f.Starts}
+		now := &Top{Above: len(f.Lines), Starts: few(f.Starts, kept)}
 		if had != nil {
 			now.At = had.At
 			if had.Starts != "" || had.Above != 0 {

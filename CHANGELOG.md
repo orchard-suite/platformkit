@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.20.0](https://github.com/orchard-suite/platformkit/compare/v3.19.7...v3.20.0) (2026-12-31)
+
+### Features
+
+* **platformkit:** shut every port by default ([692c645](https://github.com/orchard-suite/platformkit/commit/692c6456dd5693594d6b340529d828032dc5dc00))
+
 ## [3.19.7](https://github.com/orchard-suite/platformkit/compare/v3.19.6...v3.19.7) (2026-12-31)
 
 ### Bug Fixes

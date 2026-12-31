@@ -10,7 +10,7 @@ func Check(t testing.TB, c Config) {
 		t.Fatal(err)
 	}
 	said, ok := Say(found)
-	if !ok && !c.Write {
+	if !ok {
 		t.Fatal("\n" + said)
 	}
 	t.Log(said)

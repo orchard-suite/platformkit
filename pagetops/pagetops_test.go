@@ -111,13 +111,16 @@ func TestPages(t *testing.T) {
 func TestWriteNeverRaises(t *testing.T) {
 	t.Parallel()
 	bodies := map[string]string{"/a": good + `<ul class=it><li>Order from Ada</ul>`}
-	for name, c := range map[string]struct{ had, want string }{
-		"a new page is written":   {`{"path":"/a","for":"the orders","at":".it"}`, `"above": 3`},
-		"a shorter page lowers":   {entry("/a", 5, "order from ada", ""), `"above": 3`},
-		"a taller page is a rise": {entry("/a", 2, "order from ada", ""), `"above": 2`},
+	for name, c := range map[string]struct {
+		had, want string
+		ok        bool
+	}{
+		"a new page is written":   {`{"path":"/a","for":"the orders","at":".it"}`, `"above": 3`, true},
+		"a shorter page lowers":   {entry("/a", 5, "order from ada", ""), `"above": 3`, true},
+		"a taller page is a rise": {entry("/a", 2, "order from ada", ""), `"above": 2`, false},
 	} {
-		if _, _, raw := check(t, bodies, `{"pages":[`+c.had+`]}`, true); !strings.Contains(raw, c.want) {
-			t.Errorf("%s: want %s in\n%s", name, c.want, raw)
+		if said, ok, raw := check(t, bodies, `{"pages":[`+c.had+`]}`, true); ok != c.ok || !strings.Contains(raw, c.want) {
+			t.Errorf("%s: want %s in\n%s\n%s", name, c.want, raw, said)
 		}
 	}
 }

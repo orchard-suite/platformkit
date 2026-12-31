@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.0](https://github.com/orchard-suite/platformkit/compare/v3.18.0...v3.19.0) (2026-12-31)
+
+### Features
+
+* **platformkit:** hold the top of every page ([bd5d764](https://github.com/orchard-suite/platformkit/commit/bd5d76403a2d4766453ddc6d716c392a85265dc1))
+
+### Bug Fixes
+
+* **platformkit:** let the reuse test dial a few more ([46015b6](https://github.com/orchard-suite/platformkit/commit/46015b63f9b837e1d98152724d7c127220ce0a26))
+
 ## [3.18.0](https://github.com/orchard-suite/platformkit/compare/v3.17.1...v3.18.0) (2026-12-30)
 
 ### Features

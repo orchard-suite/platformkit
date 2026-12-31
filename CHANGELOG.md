@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.19.4](https://github.com/orchard-suite/platformkit/compare/v3.19.3...v3.19.4) (2026-12-31)
+
+### Bug Fixes
+
+* **platformkit:** keep three first words of a page ([1074a64](https://github.com/orchard-suite/platformkit/commit/1074a641696f82f9053df3d057d586e311253575))
+
 ## [3.19.3](https://github.com/orchard-suite/platformkit/compare/v3.19.2...v3.19.3) (2026-12-31)
 
 ### Bug Fixes

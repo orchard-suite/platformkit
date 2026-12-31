@@ -27,6 +27,15 @@ import (
 	"sync"
 )
 
+//go:embed fonts.js
+var fontsJS string
+
+//go:embed fonts/sans.woff2
+var sans []byte
+
+//go:embed fonts/mono.woff2
+var mono []byte
+
 //go:embed measure.js
 var measureJS string
 
@@ -197,8 +206,13 @@ func Run(ctx context.Context, c Config) ([]Found, error) {
 	}
 	for range tabs {
 		wg.Go(func() {
+			visit, err := b.visit(ctx)
 			for i := range jobs {
-				found[i] = one(ctx, b, c, list.Pages[i/len(screens)], screens[i%len(screens)])
+				if err != nil {
+					found[i] = Found{Page: list.Pages[i/len(screens)], Screen: screens[i%len(screens)].Name, Faults: []string{err.Error()}}
+					continue
+				}
+				found[i] = one(ctx, b, visit, c, list.Pages[i/len(screens)], screens[i%len(screens)])
 			}
 		})
 	}
@@ -215,7 +229,7 @@ func Run(ctx context.Context, c Config) ([]Found, error) {
 	return found, nil
 }
 
-func one(ctx context.Context, b *browser, c Config, p Page, s screen) Found {
+func one(ctx context.Context, b *browser, visit string, c Config, p Page, s screen) Found {
 	f := Found{Page: p, Screen: s.Name, Third: s.Height / 3}
 	base := c.Base
 	if p.On != "" {
@@ -241,7 +255,7 @@ func one(ctx context.Context, b *browser, c Config, p Page, s screen) Found {
 	if t := p.top(s.Name); t != nil && t.At != "" {
 		where = t.At
 	}
-	m, err := b.read(ctx, strings.TrimRight(base, "/")+at, where, c.Headers, s, shot)
+	m, err := b.read(ctx, visit, strings.TrimRight(base, "/")+at, where, c.Headers, s, shot)
 	if err != nil {
 		f.Faults = append(f.Faults, err.Error())
 		return f

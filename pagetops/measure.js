@@ -3,6 +3,14 @@
 // shows nothing there yet. at is the selector the member's list gives.
 (at) => {
   const LETTERS = 40;
+  // Words set in a font of the machine's wrap where that machine wraps them,
+  // so they are set in the check's font. A font the page brings stays.
+  const named = (list) => list.split(',').map((n) => n.trim().replace(/^["']|["']$/g, '').toLowerCase());
+  const brought = new Set([...document.fonts].flatMap((f) => named(f.family)));
+  for (const el of document.querySelectorAll('body, body *')) {
+    const names = named(getComputedStyle(el).fontFamily);
+    if (el.style && !brought.has(names[0])) el.style.setProperty('font-family', names.some((n) => /mono|menlo|consolas|courier/.test(n)) ? 'pagetops-mono' : 'pagetops-sans', 'important');
+  }
   const loose = (el) => getComputedStyle(el).display === 'contents';
   const shown = (el) => {
     // An element with no box of its own shows when what holds it does.
@@ -106,6 +114,6 @@
     above: lines(counted).map(said),
     first,
     title: !!start.querySelector('h1'),
-    busy: document.readyState !== 'complete' || !!main.querySelector('[aria-busy=true]'),
+    busy: document.readyState !== 'complete' || document.fonts.status === 'loading' || !!main.querySelector('[aria-busy=true]'),
   };
 }

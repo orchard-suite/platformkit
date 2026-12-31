@@ -13,6 +13,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -263,13 +265,15 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 	var mu sync.Mutex
 	open := map[string]bool{}
 	status := 0
+	var refused []string
 	b.mu.Lock()
 	b.tabs[made.SessionID] = func(method string, params json.RawMessage) {
 		var p struct {
 			RequestID string `json:"requestId"`
 			Type      string `json:"type"`
 			Response  struct {
-				Status int `json:"status"`
+				Status int    `json:"status"`
+				URL    string `json:"url"`
 			} `json:"response"`
 		}
 		switch method {
@@ -286,6 +290,9 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 		case "Network.responseReceived":
 			if p.Type == "Document" && status == 0 {
 				status = p.Response.Status
+			}
+			if p.Response.Status >= 400 && len(refused) < 5 {
+				refused = append(refused, fmt.Sprintf("%d %s", p.Response.Status, p.Response.URL))
 			}
 			// A stream stays open for as long as the page does.
 			if p.Type == "EventSource" {
@@ -389,10 +396,26 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 			}
 		}
 		if now == nil {
-			return nil, errNoMark
+			mu.Lock()
+			said := slices.Clone(refused)
+			mu.Unlock()
+			return nil, fmt.Errorf("%w; it says %q%s", errNoMark, b.words(ctx, made.SessionID), strings.Join(append([]string{""}, said...), "; "))
 		}
 		return now, nil
 	}
+}
+
+// words is the start of what a page says, so a page that failed names its fault.
+func (b *browser) words(ctx context.Context, session string) string {
+	var got struct {
+		Result struct {
+			Value string `json:"value"`
+		} `json:"result"`
+	}
+	if err := b.call(ctx, session, "Runtime.evaluate", map[string]any{"expression": `(document.querySelector('main') ?? document.body).innerText.replace(/\s+/g, ' ').trim().slice(0, 240)`, "returnByValue": true}, &got); err != nil {
+		return err.Error()
+	}
+	return got.Result.Value
 }
 
 func (b *browser) shoot(ctx context.Context, session, path string) error {

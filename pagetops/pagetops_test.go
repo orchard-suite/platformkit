@@ -89,7 +89,7 @@ func TestPages(t *testing.T) {
 		"/added":     "4 lines sit above the orders, and it had 3",
 		"/inside":    `starts with "start here order from ada"`,
 		"/low":       "below the top third",
-		"/unmarked":  "nothing on the page is what the list says it is for",
+		"/unmarked":  "nothing on the page is what the list says it is for; it says \"Orders",
 		"/title":     "at holds the page's title",
 		"/gone":      "answered 404",
 	}

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.21.0](https://github.com/orchard-suite/platformkit/compare/v3.20.0...v3.21.0) (2026-12-31)
+
+### Features
+
+* **platformkit:** count keys a route reads itself ([5c38b2e](https://github.com/orchard-suite/platformkit/commit/5c38b2ee1aab90f1b540d9538675d9c1ed5bf2d6))
+
 ## [3.20.0](https://github.com/orchard-suite/platformkit/compare/v3.19.7...v3.20.0) (2026-12-31)
 
 ### Features

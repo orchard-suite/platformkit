@@ -75,7 +75,7 @@ func TestPages(t *testing.T) {
 	for _, p := range holds {
 		list = append(list, entry(p, 3, "order from ada", ""))
 	}
-	list = append(list, entry("/owed", 5, "order from ada", "WORK-1"))
+	list = append(list, entry("/owed", 5, "order", "WORK-1"))
 	if said, ok, _ := check(t, bodies, `{"pages":[`+strings.Join(list, ",")+`]}`, false); !ok {
 		t.Errorf("these hold:\n%s", said)
 	}
@@ -115,7 +115,7 @@ func TestWriteNeverRaises(t *testing.T) {
 		had, want string
 		ok        bool
 	}{
-		"a new page is written":   {`{"path":"/a","for":"the orders","at":".it"}`, `"above": 3`, true},
+		"a new page is written":   {`{"path":"/a","for":"the orders","at":".it"}`, `"starts": "order from ada"`, true},
 		"a shorter page lowers":   {entry("/a", 5, "order from ada", ""), `"above": 3`, true},
 		"a taller page is a rise": {entry("/a", 2, "order from ada", ""), `"above": 2`, false},
 	} {

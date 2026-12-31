@@ -1,11 +1,12 @@
 # platformkit
 
 The shared plumbing every platform app is built from, so a rule is written
-once and holds everywhere. A Go module of eleven packages:
+once and holds everywhere. A Go module of twelve packages:
 
 | Package | What it does |
 | --- | --- |
 | `door` | Reads the person the front door signed in (`X-Forwarded-Email`, `X-Forwarded-Groups`) and gates each route on the app's roles. A role is the bare role: the door sends `Admin` for the app role `annals.Admin`, and `NewGate` refuses a role with the app's part still on it. Also `SameOrigin` for changes. |
+| `guard` | Stands in front of a port and shuts it by default. Every route of its `Mux` is refused to whoever does not say who they are, before the route runs, unless `Config.Public` names it with why; a public door that is no route stops the start. A port is for `People` (the front door's headers) or `Machines` (a key, which the route's own gate still judges). It counts `<service>.auth` by `door` and `outcome` (`ok`, `refused`, `denied`) and `<service>.abuse.suspected` by `kind`: `keys`, many different unknown keys from one address or from everywhere, and `doors`, one known caller refused far and wide. It blocks nobody. On a people's port it also refuses a change another site sent, and says who may frame the pages. `guardtest.Shut` is the one test a member writes: it asks for every route as a stranger. |
 | `telemetry` | The telemetry standard in one call: `Setup` installs OTLP traces and metrics when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, `<service>.build_info`, and `process.cpu.time` and `process.memory.usage`. `NewLogger` writes JSON lines with `trace_id`. `Handler` serves a port with a span and `http.server.request.duration` per route; `Client` makes outbound calls client spans, and keeps `IdlePerHost` idle connections to each host so parallel calls reuse them. |
 | `faro` | The browser relay, `POST /api/telemetry`: caps a batch at 256 KB, names the app `<service>-web`, stamps the person a gate admitted or removes any user, relays with the key, and counts `<service>.browser.batches` by outcome. |
 | `orrery` | The catalog hub's client for apps, pushers, runners, and shell jobs: paged reads with filters and typed field readers (`Record`), writes with retries (`Put`, `Patch`, `Delete`), snapshot and incremental runs, blueprint offers, catalog files, heartbeats, action run reports, and custom icons (`PutIcon`, `Icon`). A refusal is an `APIError`, with `Index` when the hub names the batch item it refused. For a product that works for people: `RunAction` asks for a run in a person's name, `TargetsFor` reads where a person may ask, and `Tools` and `CallTool` list and call lent tools; a tool call is sent once and waits as long as its context allows. An app does not describe itself through it: Muster reads each repository's `orrery.yaml` and writes the service. |
@@ -34,11 +35,25 @@ log := telemetry.NewLogger(os.Stdout, "myapp", version, telemetry.ParseLevel(os.
 gate, err := door.NewGate(log, "Reader", "Admin")
 relay, err := faro.NewRelay(faro.Config{Service: "myapp", Version: version, URL: os.Getenv("FARO_URL"), Key: os.Getenv("FARO_API_KEY")}, log)
 
-mux := http.NewServeMux()
+mux := guard.NewMux()
+mux.HandleFunc("GET /healthz", healthz)
 mux.Handle("GET /{$}", gate.Func(page))
 mux.Handle("POST /api/telemetry", gate.Wrap(relay))
-http.ListenAndServe(":8080", telemetry.Handler(mux, "session"))
+port, err := guard.New(mux, guard.Config{Service: "myapp", Kind: guard.People, Public: []guard.Door{
+	{Pattern: "GET /healthz", Why: "the platform asks whether the process answers"},
+}}, log)
+http.ListenAndServe(":8080", telemetry.Handler(port, "session"))
 ```
+
+A test holds the port shut, over every route it has:
+
+```go
+func TestThePortIsShut(t *testing.T) { guardtest.Shut(t, newPort(t)) }
+```
+
+An alert reads the counts under the same names in every member:
+`<service>_abuse_suspected_total` above zero, and a rise of
+`<service>_auth_total{outcome="refused"}`.
 
 Inside a gated handler, `door.From(r.Context())` is the person, and
 `Has("Admin")` asks for a role.

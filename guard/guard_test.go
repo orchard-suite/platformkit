@@ -282,3 +282,26 @@ func TestAStreamStillFlushes(t *testing.T) {
 		t.Error("the guard hides the stream's flush")
 	}
 }
+
+func TestAKeyARouteReadItselfIsWatched(t *testing.T) {
+	read := meter(t)
+	p := port(t, Config{Kind: Machines, Public: []Door{{Pattern: "GET /feed/{key}", Why: "The link carries its key.", Keyed: true}}}, map[string]http.HandlerFunc{
+		"GET /feed/{key}": func(w http.ResponseWriter, r *http.Request) {
+			UnknownKey(r, r.PathValue("key"))
+			w.WriteHeader(http.StatusNotFound)
+		},
+	})
+	for i := range keysFromOne.tries {
+		if w := get(p, "GET", fmt.Sprintf("/feed/guess-%d", i)); w.Code != http.StatusNotFound {
+			t.Fatalf("the route's own answer: %d", w.Code)
+		}
+	}
+	if n := read("acme.auth", "outcome", "refused"); n != int64(keysFromOne.tries) {
+		t.Errorf("refused %d", n)
+	}
+	if n := read("acme.abuse.suspected", "kind", SuspectKeys); n != 1 {
+		t.Errorf("suspected %d", n)
+	}
+	// Outside a port it does nothing.
+	UnknownKey(httptest.NewRequest("GET", "/", nil), "key")
+}

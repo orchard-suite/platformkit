@@ -10,6 +10,7 @@
 package guard
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -198,9 +199,13 @@ func (p *Port) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	p.mux.ServeHTTP(w, r)
+	tried := &triedKey{}
+	p.mux.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), triedKey{}, tried)))
 
 	switch {
+	case tried.key != "":
+		p.count(r, "refused", 1)
+		p.watch.unknownKey(r.Context(), tried.key, p.address(r))
 	case status == http.StatusUnauthorized:
 		p.count(r, "refused", 1)
 		if known {
@@ -215,6 +220,19 @@ func (p *Port) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if status == http.StatusNotFound {
 			p.watch.denied(r.Context(), who, p.address(r), r.Method+" "+r.URL.Path)
 		}
+	}
+}
+
+// triedKey holds, for one request, a key its route read and nobody was given.
+type triedKey struct{ key string }
+
+// UnknownKey tells the port that a route read key from the request itself, a
+// body or a path, and nobody was given it. A Keyed door calls it, so
+// somebody who guesses there is counted and watched whatever the route
+// answers. The key is kept nowhere.
+func UnknownKey(r *http.Request, key string) {
+	if t, ok := r.Context().Value(triedKey{}).(*triedKey); ok && key != "" {
+		t.key = key
 	}
 }
 

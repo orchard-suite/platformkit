@@ -3,10 +3,12 @@ package pagetops
 import (
 	"bufio"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -191,6 +193,20 @@ func (b *browser) close() {
 	os.RemoveAll(b.home)
 }
 
+// fonts is the script that gives a page the check's fonts.
+var fonts = sync.OnceValue(func() string {
+	b64 := base64.StdEncoding.EncodeToString
+	return fmt.Sprintf("(%s)(%q, %q)", fontsJS, b64(sans), b64(mono))
+})
+
+func origin(address string) string {
+	u, err := url.Parse(address)
+	if err != nil {
+		return address
+	}
+	return u.Scheme + "://" + u.Host
+}
+
 // screen is a size a page is opened at.
 type screen struct {
 	Name          string
@@ -210,27 +226,33 @@ type measured struct {
 // errNoMark is a page that came to rest and shows nothing at its selector.
 var errNoMark = errors.New("nothing on the page is what the list says it is for")
 
+// visit is a place of its own for pages opened one after another: they share
+// the files they load, and read clears what one page left for the next.
+func (b *browser) visit(ctx context.Context) (string, error) {
+	var made struct {
+		ID string `json:"browserContextId"`
+	}
+	err := b.call(ctx, "", "Target.createBrowserContext", nil, &made)
+	return made.ID, err
+}
+
 // read opens one address on one screen and measures its top once the page
 // has stopped moving: nothing on the wire and the same answer for a while.
-func (b *browser) read(ctx context.Context, url, at string, headers map[string]string, s screen, shot string) (*measured, error) {
+func (b *browser) read(ctx context.Context, visit, address, at string, headers map[string]string, s screen, shot string) (*measured, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	var made struct {
-		BrowserContextID string `json:"browserContextId"`
-		TargetID         string `json:"targetId"`
-		SessionID        string `json:"sessionId"`
+		TargetID  string `json:"targetId"`
+		SessionID string `json:"sessionId"`
 	}
-	if err := b.call(ctx, "", "Target.createBrowserContext", nil, &made); err != nil {
+	if err := b.call(ctx, "", "Target.createTarget", map[string]any{"url": "about:blank", "browserContextId": visit}, &made); err != nil {
 		return nil, err
 	}
 	defer func() {
 		done, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		_ = b.call(done, "", "Target.disposeBrowserContext", map[string]any{"browserContextId": made.BrowserContextID}, nil)
+		_ = b.call(done, "", "Target.closeTarget", map[string]any{"targetId": made.TargetID}, nil)
 	}()
-	if err := b.call(ctx, "", "Target.createTarget", map[string]any{"url": "about:blank", "browserContextId": made.BrowserContextID}, &made); err != nil {
-		return nil, err
-	}
 	if err := b.call(ctx, "", "Target.attachToTarget", map[string]any{"targetId": made.TargetID, "flatten": true}, &made); err != nil {
 		return nil, err
 	}
@@ -288,13 +310,15 @@ func (b *browser) read(ctx context.Context, url, at string, headers map[string]s
 		method string
 		params any
 	}{
+		{"Storage.clearDataForOrigin", map[string]any{"origin": origin(address), "storageTypes": "cookies,local_storage,indexeddb,cache_storage,service_workers"}},
 		{"Network.enable", nil},
 		{"Page.enable", nil},
 		{"Network.setExtraHTTPHeaders", map[string]any{"headers": extra}},
 		{"Emulation.setDeviceMetricsOverride", map[string]any{"width": s.Width, "height": s.Height, "deviceScaleFactor": 1, "mobile": s.Phone}},
 		{"Emulation.setTouchEmulationEnabled", map[string]any{"enabled": s.Phone}},
 		{"Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{{"name": "prefers-reduced-motion", "value": "reduce"}, {"name": "prefers-color-scheme", "value": "light"}}}},
-		{"Page.navigate", map[string]any{"url": url}},
+		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": fonts()}},
+		{"Page.navigate", map[string]any{"url": address}},
 	} {
 		if err := do(step.method, step.params); err != nil {
 			return nil, err

@@ -23,7 +23,9 @@
   let start = [...document.querySelectorAll(at)].find(shown);
   while (start && loose(start)) start = [...start.children].find(shown);
   if (!start) return null;
-  const main = start.closest('main') ?? document.body;
+  // An open drawer is the page while it is open: what it lies over is behind it.
+  const drawer = start.closest('dialog,[role=dialog]');
+  const main = drawer ?? start.closest('main') ?? document.body;
   // A page may open scrolled to a part of it: its top is where it starts unscrolled.
   let scrolled = 0;
   for (let el = start.parentElement; el; el = el.parentElement) scrolled += el.scrollTop;
@@ -110,7 +112,7 @@
   };
   read(start);
   return {
-    top: Math.round(top + scrolled),
+    top: Math.round(top + scrolled - (drawer?.getBoundingClientRect().top ?? 0)),
     above: lines(counted).map(said),
     first,
     title: !!start.querySelector('h1'),

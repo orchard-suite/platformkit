@@ -324,7 +324,7 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 			return nil, err
 		}
 	}
-	const every, still = 100 * time.Millisecond, 5
+	const every, still, patience = 100 * time.Millisecond, 5, 8 * time.Second
 	var last *measured
 	same := 0
 	began := time.Now()
@@ -360,23 +360,21 @@ func (b *browser) read(ctx context.Context, visit, address, at string, headers m
 			return nil, fmt.Errorf("the page answered %d", code)
 		}
 		now := got.Result.Value
+		// A page may draw its mark late, or show for good a part that says it is busy.
+		waited := time.Since(began) > patience
 		// A page that polls or streams is never quiet: a longer stillness will do.
 		need := still
 		if !quiet {
 			need = 6 * still
 		}
-		if (now == nil) == (last == nil) && (now == nil || !now.Busy && now.Top == last.Top && len(now.Above) == len(last.Above) && now.First == last.First) {
+		if (now == nil) == (last == nil) && (now == nil || (!now.Busy || waited) && now.Top == last.Top && len(now.Above) == len(last.Above) && now.First == last.First) {
 			same++
 		} else {
 			same = 0
 		}
 		last = now
-		if now == nil {
-			// A page may draw its mark late, after reads of its own.
-			need *= 3
-			if code == 0 && time.Since(began) < 10*time.Second {
-				continue
-			}
+		if now == nil && !waited {
+			continue
 		}
 		if same < need {
 			continue

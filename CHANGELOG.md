@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.22.2](https://github.com/orchard-suite/platformkit/compare/v3.22.1...v3.22.2) (2027-01-02)
+
+### Bug Fixes
+
+* **platformkit:** draw every tab on a busy machine ([fd79cfe](https://github.com/orchard-suite/platformkit/commit/fd79cfe50e6294f78c0f9e9b421c75d73a3aa730))
+
 ## [3.22.1](https://github.com/orchard-suite/platformkit/compare/v3.22.0...v3.22.1) (2026-12-31)
 
 ### Bug Fixes

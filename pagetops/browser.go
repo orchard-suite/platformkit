@@ -80,6 +80,9 @@ func startBrowser(path string) (*browser, error) {
 	}
 	cmd := exec.Command(path, "--headless=new", "--remote-debugging-pipe", "--user-data-dir="+filepath.Join(home, "profile"),
 		"--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
+		// Several tabs draw at once, and Chrome gives all but one the
+		// machine's spare time. A busy machine has none, so they never drew.
+		"--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-background-timer-throttling",
 		"--disable-sync", "--mute-audio", "--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox",
 		// A page is measured from what the member serves, never from the internet.
 		"--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1 , EXCLUDE [::1]", "about:blank")
